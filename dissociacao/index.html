@@ -138,21 +138,90 @@ const CTX = ['Com muito sono ou cansaço','Doente ou com dor','Sob estresse ou d
    Vai só no relatório. Não aparece na tela nem no PDF de quem responde. */
 const lvl = q => A[q.code] === undefined ? 0 : Number(A[q.code]);
 const ext = q => q.ext && lvl(q) > 0 ? EXT[q.ext].indexOf(A[q.code + '_ext']) : -1;
-const big = q => ext(q) >= (q.ext === 'P' ? 4 : 2);              // metade ou mais; horas ou mais
+
 const inTen = q => A[q.code] === undefined ? 'sem resposta' : (A[q.code] === '1' ? '1 ou menos' : A[q.code]) + ` de cada 10 ${q.unit}`;
-const tot = q => q.ext === 'P' && ext(q) >= 0 ? lvl(q) * (ext(q) + 1) : null;   // A x B, em % do tempo total
-const say = q => `${q.n}. ${q.text}\n→ ${inTen(q)}${ext(q) >= 0 ? '; ' + A[q.code + '_ext'].toLowerCase() : ''}${tot(q) !== null ? ` (cerca de ${tot(q)}% do total)` : ''}`;
-const list = qs => qs.length ? qs.map(say).join('\n') : 'Nenhuma';
+// Nomes curtos, na ordem das perguntas.
+const SHORT = ['trajeto sem lembrar de um trecho','não ouvir parte da conversa','absorção em filmes','olhar para o nada','fantasia que parece real','lembrança revivida','lugar conhecido que parece estranho','mundo ou pessoas irreais','névoa no que enxerga','ver-se de fora do corpo','corpo que não parece seu','não se reconhecer no espelho','agir como se outra pessoa assumisse o controle','voz que comenta','voz que manda','dúvida entre real e sonho','dúvida entre ter feito e só pensado','estar num lugar sem saber como chegou','roupa que não lembra de ter vestido','objeto que não lembra de ter comprado','texto ou desenho que não lembra de ter feito','ter feito algo e não lembrar','não reconhecer familiar ou amigo','ser chamado por outro nome','facilidade incomum','negar algo que uma prova confirma','não sentir dor física','não lembrar de acontecimentos importantes'];
+// Agrupamento próprio, inspirado nos temas da DES. why = o que sugere; else = o que mais pode explicar; ask = o que perguntar.
+const GROUPS = [
+  { name:'Falhas de memória', qs:[18,19,20,21,22,23,26,28],
+    why:'Lapsos em que a pessoa age e depois não tem acesso ao que fez. É um dos grupos que mais pesam na investigação de dissociação.',
+    else:'Privação de sono, álcool ou remédios, desatenção (TDAH) e causas neurológicas, como epilepsia.',
+    ask:'Pedir um exemplo recente: quanto tempo sumiu, quem percebeu e se houve risco (trânsito, trabalho, filhos).' },
+  { name:'Identidade e vozes', qs:[13,14,15,24],
+    why:'Partes de si sentidas como separadas ou fora do controle.',
+    else:'Pensamento obsessivo, vozes ao adormecer ou acordar e quadros psicóticos. Se a voz for frequente, vier de fora ou gerar medo, cabe avaliação psiquiátrica.',
+    ask:'De quem parece ser a voz ou o jeito de agir, desde quando, e o que vem logo antes.' },
+  { name:'Despersonalização e desrealização', qs:[7,8,9,10,11,12],
+    why:'Sensação de estar desligado de si, do corpo ou do mundo.',
+    else:'Crise de ansiedade ou pânico, cansaço extremo, enxaqueca e uso de maconha.',
+    ask:'Se acontece junto com medo ou lembrança difícil, e o que ajuda a voltar.' },
+  { name:'Revivência e dor', qs:[6,27],
+    why:'Lembranças revividas como presentes e dor que não se sente podem ser respostas ligadas a trauma.',
+    else:'Lembrança emocional intensa, mas comum, e concentração ou adrenalina na hora do machucado.',
+    ask:'Que lembrança volta e o que a dispara. Na dor, em que situação ela some.' },
+  { name:'Absorção e distração', qs:[1,2,3,4,5,16,17,25],
+    why:'É o grupo mais comum na população geral. Sozinho, não indica problema.',
+    else:'Cansaço, tédio, TDAH, preocupação e imaginação muito ativa.',
+    ask:'Se atrapalha a rotina ou se é só o jeito da pessoa.' }
+];
 function summary(){
-  const S = 'Resumo', on = QS.filter(q => lvl(q) > 0), flat = {}, rows = [];
-  const add = (code, question, answer) => rows.push({section:S, code, question, answer});
-  add('CHAVE', 'Olhar primeiro: importam mesmo que raras', list(on.filter(q => q.key)));
-  add('FREQUENTE', 'Frequentes: 5 ou mais de cada 10', list(on.filter(q => lvl(q) >= 5)));
-  add('EXTENSO', 'Extensas: metade da situação ou mais, ou horas ou mais', list(on.filter(big)));
-  flat.PRESENTES = String(on.length);
-  flat.INDICE = String(Math.round(QS.reduce((t, q) => t + lvl(q), 0) / QS.length * 10));
-  add('INDICE', 'Índice de frequência (0 a 100)', `${flat.INDICE}. Experiências presentes: ${on.length} de ${QS.length}.`);
-  add('NOTA', 'Como ler', 'Questionário próprio, não validado: é um termômetro, não fecha diagnóstico. Não existe ponto de corte, e o corte de 30 da DES não vale aqui. O índice é a média da pergunta "de cada 10" e serve para comparar a pessoa com ela mesma ao longo do tempo. "Do total" é a frequência multiplicada pela proporção.');
+  const flat = {}, rows = [], add = (section, code, question, answer) => rows.push({section, code, question, answer});
+  const on = QS.filter(q => lvl(q) > 0), top = qs => qs.slice().sort((a, b) => lvl(b) - lvl(a) || ext(b) - ext(a));
+  const freq = q => A[q.code] === '1' ? '1 ou menos de cada 10' : `${A[q.code]} de cada 10`;
+  const say = q => `${SHORT[q.n-1]} (${freq(q)}${ext(q) >= 0 ? ', ' + A[q.code + '_ext'].toLowerCase() : ''})`;
+  const G = GROUPS.map((g, i) => { const all = g.qs.map(n => QS[n-1]), p = top(all.filter(q => lvl(q) > 0)); return { ...g, i, all, p, max:p.length ? lvl(p[0]) : 0 }; });
+  const word = m => m === 0 ? 'nada' : m === 1 ? 'raro' : m < 5 ? 'às vezes' : 'frequente';
+  const key = top(on.filter(q => q.key)), kmax = key.length ? lvl(key[0]) : 0;
+  const long = key.filter(q => q.ext === 'D' && ext(q) >= 2);
+  const count = {}; QS.forEach(q => { count[lvl(q)] = (count[lvl(q)] || 0) + 1; });
+  const same = Object.keys(count).some(v => v !== '0' && count[v] >= 26);
+  const strong = kmax >= 5 || long.some(q => lvl(q) > 1), mid = !strong && (kmax >= 2 || long.length > 0);
+  const idx = Math.round(QS.reduce((t, q) => t + lvl(q), 0) / QS.length * 10);
+  flat.PRESENTES = String(on.length); flat.INDICE = String(idx);
+
+  /* ----- Conclusão ----- */
+  const C = 'Conclusão';
+  let txt;
+  if (!on.length) txt = 'Nenhuma experiência dissociativa relatada no último mês. Por este questionário, não há o que investigar.';
+  else if (strong) txt = '🔴 Sinais importantes, frequentes ou prolongados. Vale investigar dissociação com prioridade.';
+  else if (mid) txt = '🟠 Há sinais importantes que aparecem às vezes ou duram bastante. Vale investigar na sessão.';
+  else if (key.length) txt = '🟡 Há sinais importantes, mas todos raros (1 ou menos de cada 10). Vale perguntar na sessão, sem alarme.';
+  else if (G.some(g => g.i < 4 && g.max >= 5)) txt = '🟠 Nenhum dos sinais principais, mas algo fora do comum aparece com frequência. Vale perguntar na sessão.';
+  else if (Math.max(...on.map(lvl)) >= 5) txt = '🟢 Nenhum dos sinais que mais preocupam. Algumas experiências são frequentes, mas são de tipos comuns na população geral.';
+  else txt = '🟢 Nenhum dos sinais que mais preocupam. O que apareceu é ocasional.';
+  if (key.length) txt += `\nO que mais pesa: ${key.slice(0, 3).map(say).join('; ')}${key.length > 3 ? `; e mais ${key.length - 3}` : ''}.`;
+  else if (on.length) txt += `\nO que mais apareceu: ${top(on).slice(0, 3).map(say).join('; ')}.`;
+  add(C, 'CONCLUSAO', 'Em resumo', txt);
+  const kOf = g => Math.max(0, ...g.p.filter(q => q.key).map(lvl));
+  const care = [];
+  if (same) care.push('Quase todas as respostas são iguais. A pessoa pode ter respondido no automático: confirme antes de usar este resultado.');
+  if (lvl(QS[14]) > 0) care.push('Relatou voz que manda fazer coisas. Pergunte o que ela manda, se a pessoa obedece e se há risco para ela ou para outros.');
+  if (A.SUBST && A.SUBST !== SUB[0]) care.push(`Efeito de álcool ou drogas: "${A.SUBST.toLowerCase()}" das situações. O resultado pode estar inflado.`);
+  if (care.length) add(C, 'ATENCAO', '⚠️ Atenção', care.join('\n'));
+  if (on.length){
+    const todo = G.filter(g => g.i < 4 && g.max > 0).sort((a, b) => kOf(b) - kOf(a) || b.max - a.max || a.i - b.i).slice(0, 3).map(g => `${g.name}: ${g.ask}`);
+    if (strong || mid) todo.push('Antes de reprocessar trauma (EMDR), avaliar se a pessoa consegue se manter presente e voltar quando se desliga.');
+    if (strong) todo.push('Se os exemplos confirmarem, considerar uma entrevista estruturada para dissociação, como a SCID-D.');
+    if (!todo.length) todo.push('Nada específico. Se quiser, pergunte se isso atrapalha a rotina.');
+    add(C, 'PROXIMO', 'Na próxima sessão', todo.map((t, i) => `${i+1}. ${t}`).join('\n'));
+  }
+
+  /* ----- Resultados ----- */
+  const R = 'Resultados';
+  add(R, 'GRUPOS', 'Por grupo', G.map(g => `${g.name}: ${word(g.max)}${g.p.length ? ` · ${g.p.length} de ${g.all.length} situações · mais forte: ${say(g.p[0])}` : ''}`).join('\n'));
+  add(R, 'INDICE', 'Índice geral (0 a 100)', `${idx}, com ${on.length} de ${QS.length} situações presentes. Serve para comparar a pessoa com ela mesma no futuro. Não tem ponto de corte.`);
+  if (A.CONTEXTO) add(R, 'QUANDO', 'Quando costuma acontecer', A.CONTEXTO.join('; '));
+  if (A.EXEMPLO) add(R, 'INCOMODA', 'O que mais incomoda, nas palavras da pessoa', A.EXEMPLO);
+
+  /* ----- Discussão ----- */
+  const D = 'Discussão';
+  G.filter(g => g.p.length).sort((a, b) => b.max - a.max || a.i - b.i).forEach(g =>
+    add(D, 'G' + g.i, `${g.name} (${word(g.max)})`, `${g.max === 1 ? 'Apareceu raramente: ' + g.p.map(q => SHORT[q.n-1]).join('; ') : 'Apareceu: ' + g.p.map(say).join('; ')}.\nO que sugere: ${g.why}\nO que mais pode explicar: ${g.else}`));
+  const ctx = A.CONTEXTO || [];
+  if (ctx.includes('Com muito sono ou cansaço') || ctx.includes('Doente ou com dor')) add(D, 'CTX1', 'Sobre o contexto', 'A pessoa liga parte disso a sono, cansaço, doença ou dor. Isso enfraquece a hipótese de dissociação, mas não a descarta.');
+  if (ctx.includes('Ao lembrar de algo difícil') || ctx.includes('Sob estresse ou depois de uma briga')) add(D, 'CTX2', 'Sobre os gatilhos', 'A pessoa liga parte disso a estresse ou a lembranças difíceis. Isso combina com uma resposta de proteção diante de algo ameaçador.');
+  add(D, 'NOTA', 'Limites', 'Texto gerado por regras fixas a partir das respostas. O questionário é próprio e não validado: levanta hipóteses, não fecha diagnóstico. Raro = 1 ou menos de cada 10; às vezes = 2 a 4; frequente = 5 ou mais.');
   return { flat, rows };
 }
 
@@ -256,7 +325,7 @@ function bind(missing, changed){
 
 /* ================== ENVIO ================== */
 function buildItems(){
-  const rows = QS.map(q => ({section:'Respostas', code:q.code, question:`${q.n}. ${q.text}`, answer:inTen(q) + (ext(q) >= 0 ? `. ${q.extq} ${A[q.code + '_ext']}` : '')}));
+  const rows = QS.map(q => ({section:'Respostas na íntegra', code:q.code, question:`${q.n}. ${q.text}`, answer:inTen(q) + (ext(q) >= 0 ? `. ${q.extq} ${A[q.code + '_ext']}` : '')}));
   const F = 'Para completar';
   if (A.SUBST) rows.push({section:F, code:'SUBST', question:'Alguma das situações marcadas aconteceu sob efeito de álcool ou drogas?', answer:A.SUBST});
   if (A.CONTEXTO) rows.push({section:F, code:'CONTEXTO', question:'Em que momentos costumam acontecer?', answer:A.CONTEXTO.join('; ')});
@@ -269,8 +338,6 @@ async function submit(){
   btn.disabled = true; btn.textContent = 'Enviando...';
   const sm = summary(), ans = {...sm.flat, ...A};
   if (A.CONTEXTO) ans.CONTEXTO = A.CONTEXTO.join('; ');
-  if (A.SUBST && A.SUBST !== SUB[0]) sm.rows.unshift({section:'Resumo', code:'ALERTA', question:'⚠️ Contou situações sob efeito de álcool ou drogas', answer:`${A.SUBST}. Rever essas respostas na sessão.`});
-  if (lvl(QS[14]) > 0) sm.rows.unshift({section:'Resumo', code:'VOZ', question:'⚠️ Voz que manda fazer coisas', answer:`${inTen(QS[14])}. Perguntar o que a voz manda, se a pessoa obedece e se há risco para ela ou para outros.`});
   const payload = { token:TOKEN, questionnaire:QID, title:QTITLE, name:NAME, sentAt:new Date().toISOString(),
     answers:ans, items:[...sm.rows, ...buildItems()],
     allCodes:[...Object.keys(sm.flat), ...QS.flatMap(q => q.ext ? [q.code, q.code + '_ext'] : [q.code]), 'SUBST','CONTEXTO','EXEMPLO'] };
