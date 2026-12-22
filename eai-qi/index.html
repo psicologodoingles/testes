@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Questionário de Experiências na Infância (EAI-QI)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,400;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --teal:#2bb7b8; --teal-d:#229293; --teal-dd:#1A6E6E; --teal-l:#baefef; --teal-ll:#f1fcfc;
+    --orange:#f78a2f; --orange-d:#C66E26; --orange-ll:#fef6ef; --orange-l:#fcd1ad;
+    --text:#404040; --gray:#666666; --line:#BFBFBF;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:'Nunito Sans',Arial,sans-serif;color:var(--text);background:#fff;line-height:1.5;font-size:17px}
+  .wrap{max-width:720px;margin:0 auto;padding:24px 20px 60px}
+  .tag{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-d)}
+  h1{font-size:28px;line-height:1.2;margin:6px 0 10px;color:#000}
+  h2{font-size:22px;line-height:1.2;margin:0 0 6px;color:var(--teal-d)}
+  .muted{color:var(--gray);font-size:15px}
+  .progress{height:6px;background:var(--teal-ll);border-radius:3px;margin:18px 0 24px;overflow:hidden}
+  .progress div{height:100%;background:var(--teal);width:0;transition:width .3s}
+  .note{background:var(--teal-ll);border-left:4px solid var(--teal);padding:14px 16px;border-radius:6px;margin:18px 0}
+  .note.warm{background:var(--orange-ll);border-left-color:var(--orange)}
+  .q{border:1px solid #e6e6e6;border-radius:10px;padding:16px 16px 10px;margin:14px 0}
+  .q.missing{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange-l)}
+  .q .qt{font-weight:700;margin-bottom:10px}
+  .q .sub{font-weight:400;color:var(--gray);font-size:15px}
+  .opt{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer}
+  .opt:hover{background:var(--teal-ll)}
+  .opt input{margin-top:5px;accent-color:var(--teal-d);width:18px;height:18px;flex:none}
+  input[type=text],input[type=number],input[type=date]{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;max-width:420px}
+  input.small{max-width:140px}
+  .dmy input{width:64px;text-align:center}
+  .dmy input.yy{width:90px}
+  .other{margin:4px 0 8px 38px}
+  .nav{display:flex;gap:12px;justify-content:space-between;margin-top:26px}
+  button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 26px;cursor:pointer}
+  .btn{background:var(--teal-d);color:#fff}
+  .btn:hover{background:var(--teal-dd)}
+  .btn.orange{background:var(--orange)} .btn.orange:hover{background:var(--orange-d)}
+  .ghost{background:#fff;color:var(--teal-dd);border:2px solid var(--teal)}
+  button:disabled{opacity:.5;cursor:default}
+  .err{color:var(--orange-d);font-weight:700;margin-top:12px}
+  .hidden{display:none!important}
+  .center{text-align:center}
+  .stack{display:flex;flex-direction:column;gap:12px;align-items:center;margin-top:20px}
+  .foot{font-size:13px;color:var(--gray);margin-top:40px;border-top:1px solid #eee;padding-top:12px}
+  #printArea{display:none}
+  @media print{
+    .wrap{display:none} #printArea{display:block;font-size:12px;color:#000}
+    #printArea h3{margin:14px 0 4px} #printArea p{margin:2px 0 6px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="printArea"></div>
+
+<script>
+/* ================== CONFIGURAÇÃO ================== */
+// 1) Cole entre as aspas a URL do App da Web do Apps Script (termina em /exec).
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx1TLVq2FYLTMl0Z913ahu2hYYDqR_DpHOMCrNNx3zXnD5iSoVDcEqhCsYgXsCcnEgh/exec';
+// 2) Mesmo código que está em CONFIG.TOKEN no Apps Script.
+const TOKEN = 'zXPe8r-6qCzNzSKF';
+/* ================================================== */
+
+const QID = 'EAI-QI';
+const QTITLE = 'Questionário Internacional de Experiências Adversas na Infância (EAI-QI)';
+const REF = 'ACE-IQ / Organização Mundial da Saúde. Adaptação para o Brasil: Flávia Garcia Pereira e Maria Carmen Viana (Revista de Saúde Pública, 2021).';
+
+const NQ = 'Não quero responder';
+const FREQ = ['Muitas vezes','Poucas vezes','Uma vez','Nunca',NQ];
+const ALW  = ['Sempre','Na maioria das vezes','Às vezes','Raramente','Nunca',NQ];
+const YN   = ['Sim','Não',NQ];
+const ANY  = ['Muitas vezes','Poucas vezes','Uma vez'];
+const CASA = (c) => ({code:c+'_casa', text:'Foi alguém que morava na sua casa?', type:'radio', opts:YN, sub:true, show:a=>ANY.includes(a[c])});
+const marriedOrWidow = a => ['Casado(a)','Viúvo(a)'].includes(a.C7);
+const everMarried = a => marriedOrWidow(a) || a.M1 === 'Sim';
+
+const SECTIONS = [
+ { title:'Informações gerais', items:[
+  {code:'C1', text:'Sexo', type:'radio', opts:['Masculino','Feminino',NQ]},
+  {code:'C2', text:'Qual a data do seu nascimento?', type:'dmy', optional:true, hint:'Se preferir não informar, deixe em branco.'},
+  {code:'C3', text:'Qual é a sua idade?', type:'number'},
+  {code:'C4', text:'Qual das seguintes alternativas você considera como a sua raça/cor da pele?', type:'radio',
+    opts:['Branca','Preta','Parda','Amarela','Indígena','Outras','Não quero declarar','Não sei informar'], other:'Outras'},
+  {code:'C5', text:'Qual é o seu nível de escolaridade mais alto?', type:'radio', opts:['Não frequentou a escola',
+    'Ensino Fundamental I (até 5º ano ou 4ª série)','Ensino Fundamental II incompleto (até 9º ano ou 8ª série)',
+    'Ensino Fundamental completo','Ensino Médio incompleto','Ensino Médio completo','Ensino Superior incompleto',
+    'Ensino Superior completo','Pós-Graduação',NQ]},
+  {code:'C6', text:'Quais das seguintes opções melhor descrevem a sua principal situação de trabalho nos últimos 12 meses?', hint:'Marque todas as que se aplicam.', type:'check',
+    opts:['Funcionário público / Vínculo com o setor público','Empregado do setor privado','Trabalhador autônomo / Trabalha por conta própria / Empregador',
+    'Trabalho não remunerado / Trabalho voluntário','Estudante','Dona de casa / Trabalho doméstico não remunerado','Aposentado(a)',
+    'Desempregado(a), com capacidade de trabalhar','Desempregado(a), sem capacidade de trabalhar','Outros',NQ], other:'Outros'},
+  {code:'C7', text:'Qual o seu estado civil?', type:'radio', opts:['Casado(a)','Vive com companheiro(a)','Divorciado(a) / separado(a)','Solteiro(a)','Viúvo(a)','Outro',NQ], other:'Outro'}
+ ]},
+ { title:'Casamento e filhos', items:[
+  {code:'M1', text:'Você já foi casado(a)?', type:'radio', opts:YN, show:a=>!marriedOrWidow(a)},
+  {code:'M2', text:'Com que idade você se casou pela primeira vez?', type:'radio-number', opts:[NQ], show:everMarried},
+  {code:'M3', text:'Quando você se casou pela primeira vez, foi você mesmo(a) quem escolheu seu marido/esposa?', type:'radio', opts:['Sim','Não','Não sei / Não tenho certeza',NQ], show:everMarried},
+  {code:'M4', text:'Quando você se casou pela primeira vez, se não foi você quem escolheu seu marido/esposa, você concordou com a escolha?', type:'radio', opts:YN, show:a=>everMarried(a) && a.M3 && a.M3 !== 'Sim'},
+  {code:'M5', text:'Se você já teve filhos, qual era sua idade quando nasceu seu(sua) primeiro(a) filho(a)?', type:'radio-number', opts:['Não se aplica',NQ]}
+ ]},
+ { title:'Relacionamento com os pais ou responsáveis',
+   intro:'A partir de agora, todas as perguntas são sobre a sua infância e adolescência, até os seus 18 anos.', items:[
+  {code:'P1', text:'Seus pais/responsáveis compreendiam seus problemas e preocupações?', type:'radio', opts:ALW},
+  {code:'P2', text:'Seus pais/responsáveis realmente sabiam o que você estava fazendo no seu tempo livre, quando não estava na escola ou no trabalho?', type:'radio', opts:ALW},
+  {code:'P3', text:'Com que frequência seus pais/responsáveis não lhe davam comida suficiente, mesmo que pudessem facilmente oferecer um alimento para você?', type:'radio', opts:FREQ},
+  {code:'P4', text:'Seus pais/responsáveis ficavam muito embriagados ou sob o efeito de drogas quando cuidavam de você?', type:'radio', opts:FREQ},
+  {code:'P5', text:'Com que frequência seus pais/responsáveis não lhe mandavam para a escola, mesmo que tivessem a obrigação de fazer isso?', type:'radio', opts:FREQ}
+ ]},
+ { title:'Ambiente familiar', intro:'Nos primeiros 18 anos da sua vida...', items:[
+  {code:'F1', text:'Você morou com alguém que tinha problemas com álcool ou era alcoólatra, ou que abusava de drogas ilícitas ou de medicamentos controlados?', type:'radio', opts:YN},
+  {code:'F2', text:'Você morou com alguém que estava deprimido, ou tinha alguma doença mental ou intenção suicida?', type:'radio', opts:YN},
+  {code:'F3', text:'Você morou com alguém que alguma vez tenha sido levado para a cadeia ou mandado para a prisão?', type:'radio', opts:YN},
+  {code:'F4', text:'Nesse período (até os seus 18 anos), seus pais alguma vez se separaram ou se divorciaram?', type:'radio', opts:['Sim','Não','Não se aplica',NQ]},
+  {code:'F5', text:'Sua mãe, pai ou responsável faleceram nesse período?', type:'radio', opts:['Sim','Não','Não sei / Não tenho certeza',NQ]},
+  {note:'As próximas perguntas são sobre situações que você pode ter ouvido ou visto EM SUA CASA. São situações que podem ter acontecido COM OUTROS MORADORES DA SUA CASA, não com você. Nos primeiros 18 anos da sua vida...'},
+  {code:'F6', text:'Você viu ou ouviu alguém que morava na sua casa recebendo gritos ou berros, ou sendo xingado, insultado ou humilhado?', type:'radio', opts:FREQ},
+  {code:'F7', text:'Você viu ou ouviu alguém que morava na sua casa sendo estapeado, chutado, socado ou surrado?', type:'radio', opts:FREQ},
+  {code:'F8', text:'Você viu ou ouviu alguém que morava na sua casa ser agredido ou cortado com algum objeto, como uma vara (ou bengala), garrafa, porrete, faca, chicote ou algum outro objeto?', type:'radio', opts:FREQ}
+ ]},
+ { title:'Situações que você viveu', intro:'As próximas perguntas são sobre situações que VOCÊ pode ter vivido. Nos primeiros 18 anos da sua vida...', items:[
+  {code:'A1', text:'Algum de seus pais ou responsáveis, ou alguém que morava na sua casa, gritou, berrou, xingou, insultou ou humilhou você?', type:'radio', opts:FREQ},
+  {code:'A2', text:'Algum de seus pais ou responsáveis, ou alguém que morava na sua casa, ameaçou abandonar ou expulsar você de casa, ou de fato fez isso?', type:'radio', opts:FREQ},
+  {code:'A3', text:'Algum de seus pais ou responsáveis, ou alguém que morava na sua casa, bateu, chutou, socou ou surrou você?', hint:'Inclui tapas, palmadas e puxões de orelha.', type:'radio', opts:FREQ},
+  {code:'A3_int', text:'Qual a intensidade dessas agressões?', type:'radio', opts:['Leve','Moderada','Intensa','Muito intensa',NQ], sub:true, show:a=>ANY.includes(a.A3)},
+  {code:'A4', text:'Algum de seus pais ou responsáveis, ou alguém que morava na sua casa, agrediu ou cortou você com algum objeto, como uma vara (ou bengala), garrafa, porrete, faca, chicote ou algum outro objeto?', hint:'Por exemplo: cinta, chinelo ou vara de marmelo.', type:'radio', opts:FREQ}
+ ]},
+ { title:'Assédio ou abuso sexual',
+   warm:'As próximas perguntas são sobre situações de assédio ou abuso sexual que você pode ter vivido antes dos 18 anos, cometidas por qualquer pessoa. Responda no seu ritmo. Se alguma pergunta pesar demais, você pode marcar "Não quero responder" ou fazer uma pausa (sem fechar esta página). Se algo mexer com você, a gente conversa na sessão.',
+   intro:'Antes dos 18 anos...', items:[
+  {code:'A5', text:'Alguém tocou ou acariciou você de uma forma sexual, sem que você quisesse?', type:'radio', opts:FREQ}, CASA('A5'),
+  {code:'A6', text:'Alguém fez com que você tocasse o corpo dele(a) de uma forma sexual, sem que você quisesse fazer isso?', type:'radio', opts:FREQ}, CASA('A6'),
+  {code:'A7', text:'Alguém tentou fazer sexo oral, anal ou vaginal com você, sem que você quisesse?', type:'radio', opts:FREQ}, CASA('A7'),
+  {code:'A8', text:'Alguém já fez sexo oral, anal ou vaginal com você, sem que você quisesse?', type:'radio', opts:FREQ}, CASA('A8')
+ ]},
+ { title:'Violência entre colegas',
+   intro:'As próximas perguntas são sobre BULLYING. O bullying ocorre quando um jovem ou um grupo de jovens fala ou faz coisas ruins ou desagradáveis para outro jovem. Também é bullying quando uma pessoa jovem é provocada de forma desagradável ou deixada de fora das atividades de propósito. Não é bullying quando dois jovens com a mesma força ou poder discutem ou brigam, ou quando a provocação acontece de forma amistosa e divertida. Nos primeiros 18 anos da sua vida...', items:[
+  {code:'V1', text:'Com que frequência você sofria bullying?', type:'radio', opts:FREQ},
+  {code:'V2', text:'Qual era a forma mais frequente de bullying que você sofria?', hint:'Marque apenas uma opção.', type:'radio', show:a=>ANY.includes(a.V1), opts:[
+    'Me batiam, esbarravam em mim, era chutado(a), empurrado(a) ou trancado(a) em lugares fechados',
+    'Era zoado(a) por causa da minha raça, nacionalidade ou cor da pele',
+    'Era zoado(a) por causa da minha religião',
+    'Era zoado(a) por meio de brincadeiras ou comentários de cunho sexual, ou gestos obscenos',
+    'Era excluído(a) de atividades de propósito ou completamente ignorado(a)',
+    'Era zoado(a) por causa da aparência do meu corpo ou do meu rosto',
+    'Eu sofria alguma outra forma de bullying', NQ]},
+  {note:'A próxima pergunta é sobre BRIGAS FÍSICAS. Uma briga física ocorre quando dois jovens com aproximadamente a mesma força ou poder escolhem brigar um contra o outro. Durante o período de crescimento, nos primeiros 18 anos da sua vida...'},
+  {code:'V3', text:'Com que frequência você se envolvia em uma briga física?', type:'radio', opts:FREQ}
+ ]},
+ { title:'Violência na comunidade',
+   intro:'As próximas perguntas são sobre a frequência com que VOCÊ viu ou ouviu certas coisas na sua VIZINHANÇA OU COMUNIDADE (não na sua casa, nem na TV, rádio ou em filmes). Nos primeiros 18 anos da sua vida...', items:[
+  {code:'V4', text:'Você viu ou ouviu alguém sendo espancado?', type:'radio', opts:FREQ},
+  {code:'V5', text:'Você viu ou ouviu alguém sendo esfaqueado ou levando um tiro?', type:'radio', opts:FREQ},
+  {code:'V6', text:'Você viu ou ouviu alguém ser ameaçado(a) com uma faca ou arma de fogo?', type:'radio', opts:FREQ}
+ ]},
+ { title:'Violência coletiva',
+   intro:'As próximas perguntas são sobre se VOCÊ viveu ou não algum destes acontecimentos quando era criança. Todos estão relacionados com violência coletiva: guerras ou tiroteios, terrorismo, conflitos políticos ou étnicos, genocídio, repressão ou toque de recolher, desaparecimentos, tortura e crime organizado violento, como bandidagem, tráfico de drogas e guerra de gangues. Nos primeiros 18 anos da sua vida...', items:[
+  {code:'V7', text:'Você foi forçado(a) a ir viver em outro lugar devido a algum desses acontecimentos?', type:'radio', opts:FREQ},
+  {code:'V8', text:'Você viveu a destruição proposital da sua casa devido a algum desses acontecimentos?', type:'radio', opts:FREQ},
+  {code:'V9', text:'Você foi espancado(a) por soldados, policiais, milicianos, gangues ou traficantes de drogas?', type:'radio', opts:FREQ},
+  {code:'V10', text:'Algum familiar ou amigo(a) foi morto ou espancado por soldados, policiais, milicianos, gangues ou traficantes de drogas?', type:'radio', opts:FREQ},
+  {code:'OUTRO', text:'Para terminar: até os seus 18 anos, você viveu algum outro evento traumático que não foi mencionado neste questionário?', type:'radio', opts:['Não','Sim']},
+  {code:'OUTRO_qual', text:'Qual ou quais?', type:'textarea', optional:true, sub:true, show:a=>a.OUTRO==='Sim'}
+ ]}
+];
+
+/* ================== ESTADO ================== */
+const A = {};          // respostas
+let NAME = '';
+let step = 0;          // 0 = abertura; 1..N = seções; N+1 = fim
+let sent = false, sendOk = null;
+const N = SECTIONS.length;
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const visible = it => !it.show || it.show(A);
+const allQs = () => SECTIONS.flatMap(s => s.items.filter(i => i.code));
+
+function header(){
+  const pct = Math.round(Math.min(step, N) / N * 100);
+  return `<div class="tag">Questionário EAI-QI</div>` + (step>0 && step<=N ? `<div class="progress"><div style="width:${pct}%"></div></div>` : '');
+}
+
+function renderIntro(){
+  app.innerHTML = header() + `
+   <h1>Experiências na infância e adolescência 🧭</h1>
+   <p>Este questionário da Organização Mundial da Saúde pergunta sobre situações que você pode ter vivido até os 18 anos. <strong>Não existe resposta certa ou errada</strong>: responda do jeito que você lembra.</p>
+   <div class="note">Leva de 10 a 15 minutos. Suas respostas vão <u>somente para o Thiago</u> e ficam guardadas com sigilo. No final, você pode baixar uma cópia em PDF.<br><br><strong>Não feche nem recarregue a página antes de enviar</strong>, porque as respostas ficam só nesta tela até o envio.</div>
+   <div class="q"><div class="qt">Seu nome</div><input type="text" id="nome" autocomplete="name" value="${esc(NAME)}"></div>
+   <div id="err" class="err hidden">Escreva seu nome para começar.</div>
+   <div class="nav"><span></span><button class="btn" id="go">Começar</button></div>
+   <div class="foot">${esc(REF)}</div>`;
+  document.getElementById('go').onclick = () => {
+    NAME = document.getElementById('nome').value.trim();
+    if (!NAME){ document.getElementById('err').classList.remove('hidden'); return; }
+    step = 1; render();
+  };
+}
+
+function qHTML(it){
+  if (it.note) return `<div class="note">${esc(it.note)}</div>`;
+  const v = A[it.code];
+  let body = '';
+  const name = 'q_'+it.code;
+  if (it.type === 'radio' || it.type === 'check'){
+    const t = it.type === 'radio' ? 'radio' : 'checkbox';
+    body = it.opts.map(o => {
+      const on = t==='radio' ? v===o : Array.isArray(v) && v.includes(o);
+      let h = `<label class="opt"><input type="${t}" name="${name}" value="${esc(o)}" ${on?'checked':''}><span>${esc(o)}</span></label>`;
+      if (it.other === o) h += `<div class="other ${on?'':'hidden'}" data-other="${it.code}"><input type="text" placeholder="Qual?" data-otext="${it.code}" value="${esc(A[it.code+'_outro']||'')}"></div>`;
+      return h;
+    }).join('');
+  } else if (it.type === 'radio-number'){
+    const isOpt = it.opts.includes(v);
+    body = `<label class="opt"><input type="radio" name="${name}" value="__num" ${v!==undefined && !isOpt?'checked':''}><span>Idade: <input type="number" class="small" min="0" max="120" data-num="${it.code}" value="${v!==undefined && !isOpt ? esc(v) : ''}"></span></label>` +
+      it.opts.map(o => `<label class="opt"><input type="radio" name="${name}" value="${esc(o)}" ${v===o?'checked':''}><span>${esc(o)}</span></label>`).join('');
+  } else if (it.type === 'number'){
+    body = `<input type="number" class="small" min="0" max="120" data-field="${it.code}" value="${esc(v||'')}">`;
+  } else if (it.type === 'dmy'){
+    const [d,m,y] = (v||'//').split('/');
+    body = `<div class="dmy" data-dmy="${it.code}"><input type="text" inputmode="numeric" maxlength="2" placeholder="DD" value="${esc(d)}"> / <input type="text" inputmode="numeric" maxlength="2" placeholder="MM" value="${esc(m)}"> / <input type="text" inputmode="numeric" maxlength="4" placeholder="AAAA" value="${esc(y)}" class="yy"></div>`;
+  } else if (it.type === 'textarea'){
+    body = `<input type="text" data-field="${it.code}" value="${esc(v||'')}">`;
+  }
+  return `<div class="q ${visible(it)?'':'hidden'}" data-q="${it.code}">
+    <div class="qt">${it.sub?'<span class="sub">↳ </span>':''}${esc(it.text)}${it.hint?`<div class="sub">${esc(it.hint)}</div>`:''}</div>${body}</div>`;
+}
+
+function renderSection(){
+  const s = SECTIONS[step-1];
+  app.innerHTML = header() + `
+    <div class="muted">Parte ${step} de ${N}</div>
+    <h2>${esc(s.title)}</h2>
+    ${s.warm ? `<div class="note warm">${esc(s.warm)}</div>` : ''}
+    ${s.intro ? `<div class="note">${esc(s.intro)}</div>` : ''}
+    ${s.items.map(qHTML).join('')}
+    <div id="err" class="err hidden">Falta responder as perguntas destacadas.</div>
+    <div class="nav">
+      <button class="ghost" id="back">Voltar</button>
+      <button class="btn ${step===N?'orange':''}" id="next">${step===N?'Enviar respostas':'Próximo'}</button>
+    </div>`;
+  bind(s);
+  window.scrollTo(0,0);
+}
+
+function bind(s){
+  app.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(el => el.addEventListener('change', () => {
+    const code = el.name.slice(2);
+    const it = s.items.find(i => i.code === code);
+    if (it.type === 'check'){
+      const vals = [...app.querySelectorAll(`input[name="${el.name}"]:checked`)].map(x => x.value);
+      if (el.checked && el.value === NQ) { app.querySelectorAll(`input[name="${el.name}"]`).forEach(x => { if (x.value !== NQ) x.checked = false; }); A[code] = [NQ]; }
+      else { if (el.checked) { const nq = app.querySelector(`input[name="${el.name}"][value="${NQ}"]`); if (nq) nq.checked = false; } A[code] = [...app.querySelectorAll(`input[name="${el.name}"]:checked`)].map(x => x.value); }
+      if (!A[code].length) delete A[code];
+    } else if (it.type === 'radio-number'){
+      if (el.value === '__num'){ const n = app.querySelector(`[data-num="${code}"]`); n.focus(); if (n.value) A[code] = n.value; else delete A[code]; }
+      else A[code] = el.value;
+    } else A[code] = el.value;
+    if (it.other){
+      const box = app.querySelector(`[data-other="${code}"]`);
+      const on = Array.isArray(A[code]) ? A[code].includes(it.other) : A[code] === it.other;
+      box.classList.toggle('hidden', !on);
+      if (!on) delete A[code+'_outro'];
+    }
+    el.closest('.q').classList.remove('missing');
+    refresh(s);
+  }));
+  app.querySelectorAll('[data-num]').forEach(el => el.addEventListener('input', () => {
+    const code = el.dataset.num;
+    app.querySelector(`input[name="q_${code}"][value="__num"]`).checked = true;
+    if (el.value) A[code] = el.value; else delete A[code];
+    el.closest('.q').classList.remove('missing');
+  }));
+  app.querySelectorAll('[data-field]').forEach(el => el.addEventListener('input', () => {
+    if (el.value.trim()) A[el.dataset.field] = el.value.trim(); else delete A[el.dataset.field];
+    el.closest('.q').classList.remove('missing');
+  }));
+  app.querySelectorAll('[data-dmy]').forEach(box => {
+    const ins = [...box.querySelectorAll('input')];
+    ins.forEach((el, i) => el.addEventListener('input', () => {
+      el.value = el.value.replace(/\D/g,'');
+      if (el.value.length === el.maxLength && ins[i+1]) ins[i+1].focus();
+      const [d,m,y] = ins.map(x => x.value);
+      if (+d>=1 && +d<=31 && +m>=1 && +m<=12 && y.length === 4) A[box.dataset.dmy] = d.padStart(2,'0')+'/'+m.padStart(2,'0')+'/'+y; else delete A[box.dataset.dmy];
+    }));
+  });
+  app.querySelectorAll('[data-otext]').forEach(el => el.addEventListener('input', () => {
+    if (el.value.trim()) A[el.dataset.otext+'_outro'] = el.value.trim(); else delete A[el.dataset.otext+'_outro'];
+  }));
+  document.getElementById('back').onclick = () => { step--; render(); };
+  document.getElementById('next').onclick = () => next(s);
+}
+
+// Mostra e esconde perguntas condicionais; apaga respostas que ficaram escondidas.
+function refresh(s){
+  let changed = true;
+  while (changed){
+    changed = false;
+    allQs().forEach(it => { if (!visible(it) && A[it.code] !== undefined){ delete A[it.code]; delete A[it.code+'_outro']; changed = true; } });
+  }
+  s.items.forEach(it => {
+    if (!it.code) return;
+    const el = app.querySelector(`[data-q="${it.code}"]`);
+    const was = !el.classList.contains('hidden');
+    el.classList.toggle('hidden', !visible(it));
+    if (was && !visible(it)) el.querySelectorAll('input').forEach(x => { if (x.type==='radio'||x.type==='checkbox') x.checked=false; else x.value=''; });
+  });
+}
+
+function next(s){
+  const missing = s.items.filter(it => it.code && visible(it) && !it.optional && (A[it.code] === undefined || A[it.code] === ''));
+  app.querySelectorAll('.q').forEach(q => q.classList.remove('missing'));
+  if (missing.length){
+    missing.forEach(it => app.querySelector(`[data-q="${it.code}"]`).classList.add('missing'));
+    document.getElementById('err').classList.remove('hidden');
+    app.querySelector(`[data-q="${missing[0].code}"]`).scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  if (step === N){ submit(); return; }
+  step++; render();
+}
+
+/* ================== ENVIO ================== */
+function fmt(v){ return Array.isArray(v) ? v.join('; ') : (v === undefined ? '' : String(v)); }
+function buildItems(){
+  const items = [];
+  SECTIONS.forEach(s => s.items.forEach(it => {
+    if (!it.code || !visible(it)) return;
+    let a = fmt(A[it.code]);
+    if (A[it.code+'_outro']) a += ` (${A[it.code+'_outro']})`;
+    if (!a) a = '(em branco)';
+    items.push({section:s.title, code:it.code, question:it.text, answer:a});
+  }));
+  return items;
+}
+
+async function submit(){
+  const btn = document.getElementById('next');
+  btn.disabled = true; btn.textContent = 'Enviando...';
+  const flat = {};
+  Object.keys(A).forEach(k => flat[k] = fmt(A[k]));
+  const payload = { token:TOKEN, questionnaire:QID, title:QTITLE, name:NAME, sentAt:new Date().toISOString(),
+    answers:flat, items:buildItems(), allCodes:allQs().map(i => i.code) };
+  if (!SCRIPT_URL){ sendOk = false; }
+  else {
+    try {
+      await fetch(SCRIPT_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload) });
+      sendOk = true;
+    } catch(e){ sendOk = false; }
+  }
+  sent = true; step = N + 1; render();
+}
+
+function renderEnd(){
+  app.innerHTML = header() + `
+   <div class="center">
+    <h1>${sendOk ? 'Respostas enviadas ✅' : 'Não consegui enviar ⚠️'}</h1>
+    <p>${sendOk
+      ? `Obrigado, ${esc(NAME.split(' ')[0])}. <strong>Suas respostas já chegaram ao Thiago.</strong> Se quiser guardar uma cópia, baixe o PDF abaixo.`
+      : `<strong>Suas respostas não foram enviadas</strong>, provavelmente por uma falha de conexão. Baixe o PDF abaixo e mande para o Thiago pelo WhatsApp ou por e-mail.`}</p>
+    <div class="stack">
+      <button class="btn" id="pdf">Baixar PDF</button>
+      <button class="ghost" id="print">Imprimir ou salvar como PDF</button>
+      ${sendOk ? '' : '<button class="ghost" id="retry">Tentar enviar de novo</button>'}
+    </div>
+    <p class="muted" style="margin-top:22px">Se o botão "Baixar PDF" não funcionar no seu celular, use "Imprimir ou salvar como PDF" e escolha "Salvar como PDF".</p>
+   </div>`;
+  document.getElementById('pdf').onclick = makePDF;
+  document.getElementById('print').onclick = printCopy;
+  const r = document.getElementById('retry'); if (r) r.onclick = () => { step = N; render(); setTimeout(submit, 50); };
+}
+
+/* ================== PDF ================== */
+function fileName(){
+  const d = new Date().toISOString().slice(0,10);
+  return `EAI-QI - ${NAME.replace(/[^\p{L}\p{N} ._-]/gu,'').trim()} - ${d}.pdf`;
+}
+function makePDF(){
+  if (!window.jspdf){ printCopy(); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:'mm', format:'a4'});
+  const X = 18, W = 174; let y = 20;
+  const put = (txt, size, style, rgb, gap) => {
+    doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(...rgb);
+    doc.splitTextToSize(txt, W).forEach(l => { if (y > 282){ doc.addPage(); y = 20; } doc.text(l, X, y); y += size * 0.42; });
+    y += gap || 0;
+  };
+  put(QTITLE, 14, 'bold', [26,110,110], 2);
+  put(`Nome: ${NAME}`, 11, 'normal', [64,64,64]);
+  put(`Data: ${new Date().toLocaleString('pt-BR')}`, 11, 'normal', [64,64,64], 4);
+  let sec = '';
+  buildItems().forEach(it => {
+    if (it.section !== sec){ sec = it.section; y += 2; put(sec, 12.5, 'bold', [34,146,147], 1); }
+    put(it.question, 10.5, 'bold', [0,0,0]);
+    put(it.answer, 10.5, 'normal', [64,64,64], 2.5);
+  });
+  y += 4; put(REF, 8.5, 'italic', [102,102,102]);
+  doc.save(fileName());
+}
+function printCopy(){
+  let sec = '', h = `<h2>${esc(QTITLE)}</h2><p>Nome: ${esc(NAME)}<br>Data: ${new Date().toLocaleString('pt-BR')}</p>`;
+  buildItems().forEach(it => {
+    if (it.section !== sec){ sec = it.section; h += `<h3>${esc(sec)}</h3>`; }
+    h += `<p><strong>${esc(it.question)}</strong><br>${esc(it.answer)}</p>`;
+  });
+  h += `<p style="font-size:10px;color:#666">${esc(REF)}</p>`;
+  document.getElementById('printArea').innerHTML = h;
+  window.print();
+}
+
+function render(){
+  if (step === 0) renderIntro();
+  else if (step <= N) renderSection();
+  else renderEnd();
+}
+window.addEventListener('beforeunload', e => { if (step > 0 && !sent){ e.preventDefault(); e.returnValue = ''; } });
+render();
+</script>
+</body>
+</html>
