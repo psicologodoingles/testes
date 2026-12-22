@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Questionário de Experiências Dissociativas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,400;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --teal:#2bb7b8; --teal-d:#229293; --teal-dd:#1A6E6E; --teal-l:#baefef; --teal-ll:#f1fcfc;
+    --orange:#f78a2f; --orange-d:#C66E26; --orange-ll:#fef6ef; --orange-l:#fcd1ad;
+    --text:#404040; --gray:#666666; --line:#BFBFBF;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scrollbar-width:auto;scrollbar-color:var(--teal-d) #e6e6e6}
+  body{margin:0;font-family:'Nunito Sans',Arial,sans-serif;color:var(--text);background:#fff;line-height:1.5;font-size:17px}
+  .wrap{max-width:720px;margin:0 auto;padding:16px 20px 24px}
+  .tag{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-d)}
+  h1{font-size:28px;line-height:1.2;margin:6px 0 10px;color:#000}
+  h2{font-size:22px;line-height:1.2;margin:0 0 6px;color:var(--teal-d)}
+  .muted{color:var(--gray);font-size:15px}
+  .progress{height:6px;background:var(--teal-ll);border-radius:3px;margin:10px 0 12px;overflow:hidden}
+  .progress div{height:100%;background:var(--teal);width:0;transition:width .3s}
+  .note{background:var(--teal-ll);border-left:4px solid var(--teal);padding:14px 16px;border-radius:6px;margin:18px 0}
+  .note.warm{background:var(--orange-ll);border-left-color:var(--orange)}
+  .q{border:1px solid #e6e6e6;border-radius:10px;padding:16px 16px 10px;margin:14px 0}
+  .q.missing{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange-l)}
+  .q .qt{font-weight:700;margin-bottom:10px}
+  .q .sub{font-weight:400;color:var(--gray);font-size:15px}
+  .opt{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer}
+  .opt:hover{background:var(--teal-ll)}
+  .opt input{margin-top:5px;accent-color:var(--teal-d);width:18px;height:18px;flex:none}
+  input[type=text],input[type=number],input[type=date]{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;max-width:420px}
+  input.small{max-width:140px}
+  .dmy input{width:64px;text-align:center}
+  .dmy input.yy{width:90px}
+  .hl{background:var(--orange-ll);border-radius:8px;padding:10px 14px;font-weight:700;color:#000;margin:14px 0}
+  .remind{font-size:14px;color:var(--gray);margin:0 0 14px}
+  .sit{font-size:20px;line-height:1.35;font-weight:800;color:#000;margin:0 0 12px}
+  .ask{font-weight:700;margin:0 0 8px}
+  .num{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+  .pct{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .num label,.pct label{position:relative;cursor:pointer}
+  .num input,.pct input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .num span,.pct span{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--line);border-radius:8px;font-weight:700;text-align:center;line-height:1.15}
+  .num label:hover span,.pct label:hover span{background:var(--teal-ll);border-color:var(--teal)}
+  .num input:checked+span,.pct input:checked+span{background:var(--teal-dd);border-color:var(--teal-dd);color:#fff}
+  .num input:focus-visible+span,.pct input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
+  .not{font-size:16px;margin:0 0 14px}
+  fieldset{border:0;margin:0;padding:0;min-width:0} legend{padding:0;float:left;width:100%} legend+*{clear:both}
+  .opts{display:grid;gap:6px}
+  .opts .opt{border:1px solid #dcdcdc;padding:8px 12px;align-items:center}
+  .opts .opt input{margin:0}
+  .opts .opt:has(input:checked){border-color:var(--teal-d);background:var(--teal-ll);font-weight:700}
+  .ext{margin-top:14px;border-top:1px solid #e6e6e6;padding-top:12px}
+  .ext .opts{grid-template-columns:1fr 1fr}
+  .missing .ask,.missing .sit{color:var(--orange-d)}
+  textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-height:76px;resize:vertical}
+  @media (max-width:480px){ .wrap{padding:12px 12px 20px} .sit{font-size:18px} .num{gap:2px} .num span,.pct span{font-size:16px;border-radius:6px} .opts .opt{font-size:16px;padding:7px 10px} .ext .opt{font-size:15px;gap:7px} }
+  .nav{display:flex;gap:12px;justify-content:space-between;margin-top:26px}
+  button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:12px 26px;cursor:pointer}
+  .btn{background:var(--teal-d);color:#fff}
+  .btn:hover{background:var(--teal-dd)}
+  .btn.orange{background:var(--orange)} .btn.orange:hover{background:var(--orange-d)}
+  .ghost{background:#fff;color:var(--teal-dd);border:2px solid var(--teal)}
+  button:disabled{opacity:.5;cursor:default}
+  .err{color:var(--orange-d);font-weight:700;margin-top:12px}
+  .hidden{display:none!important}
+  .center{text-align:center}
+  .stack{display:flex;flex-direction:column;gap:12px;align-items:center;margin-top:20px}
+  .foot{font-size:13px;color:var(--gray);margin-top:40px;border-top:1px solid #eee;padding-top:12px}
+  #printArea{display:none}
+  @media print{
+    .wrap{display:none} #printArea{display:block;font-size:12px;color:#000}
+    #printArea h3{margin:14px 0 4px} #printArea p{margin:2px 0 6px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="printArea"></div>
+
+<script>
+/* ================== CONFIGURAÇÃO ================== */
+// 1) URL do App da Web do Apps Script: o mesmo receptor dos outros questionários, já preenchida.
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx1TLVq2FYLTMl0Z913ahu2hYYDqR_DpHOMCrNNx3zXnD5iSoVDcEqhCsYgXsCcnEgh/exec';
+// 2) Mesmo código que está em CONFIG.TOKEN no Apps Script.
+const TOKEN = 'zXPe8r-6qCzNzSKF';
+/* ================================================== */
+
+const QID = 'DISSOCIACAO';
+const QTITLE = 'Questionário de Experiências Dissociativas';
+const REF = 'Questionário clínico próprio, de Thiago Pikcius. Os temas se inspiram na Dissociative Experiences Scale (Carlson e Putnam, 1993), com perguntas, respostas e leitura próprias.';
+
+// Pergunta A: de cada 10, em quantos (0 a 10; 1 = 1 ou menos). Pergunta B, só se A > 0: P = quanto da situação; D = quanto tempo.
+const EXT = { P:['até 10%','20%','30%','40%','50%','60%','70%','80%','90%','100%'], D:['Segundos','Minutos','Horas','O dia inteiro'] };
+// key = destacadas no relatório em qualquer resposta acima de 0: falhas de memória e temas do DES-T (Waller, Putnam e Carlson, 1996).
+const QS = [
+  {code:'S01', n:1, unit:'trajetos', text:"De cada 10 trajetos que você faz (dirigindo, de carro, ônibus ou metrô), em quantos você chega sem lembrar de algum trecho?", ext:'P', extq:"Quando isso acontece, quanto do trajeto some da memória?", not:"ter dormido no caminho ou estar mexendo no celular."},
+  {code:'S02', n:2, unit:'conversas', text:"De cada 10 conversas, em quantas você percebe que não ouviu uma parte ou tudo o que a pessoa disse, mesmo sem barulho nem celular atrapalhando?", ext:'P', extq:"Quando isso acontece, quanto da conversa você perde?", not:"perder o interesse e parar de ouvir de propósito."},
+  {code:'S03', n:3, unit:'filmes ou episódios de série', text:"De cada 10 filmes ou episódios de série que você vê, em quantos você se envolve tanto que não percebe o que acontece ao seu lado?", ext:'P', extq:"Quando isso acontece, quanto do filme ou episódio você passa assim?", not:"ouvir que chamaram você e decidir não responder."},
+  {code:'S04', n:4, unit:'dias', text:"De cada 10 dias, em quantos você fica parado(a), olhando para o nada, sem perceber o tempo passar?", ext:'D', extq:"Quando isso acontece, quanto tempo dura?", not:"parar para descansar ou pensar por vontade própria."},
+  {code:'S05', n:5, unit:'dias', text:"De cada 10 dias, em quantos você sonha acordado(a) e a fantasia parece estar acontecendo de verdade?", ext:'D', extq:"Quando isso acontece, quanto tempo dura?", not:"imaginar ou planejar alguma coisa sabendo o tempo todo que é imaginação."},
+  {code:'S06', n:6, unit:'dias', text:"De cada 10 dias, em quantos você tem uma lembrança tão forte que sente como se vivesse aquilo de novo?", ext:'D', extq:"Quando isso acontece, quanto tempo dura?", not:"lembrar com emoção ou saudade, mas sentindo que aquilo ficou no passado."},
+  {code:'S07', n:7, unit:'dias', text:"De cada 10 dias, em quantos você está num lugar que conhece bem e ele parece estranho, como se nunca tivesse estado ali?", ext:'D', extq:"Quando isso acontece, quanto tempo dura?", not:"o lugar ter mudado de verdade, como depois de uma reforma."},
+  {code:'S08', n:8, unit:'dias', text:"De cada 10 dias, em quantos você sente que as pessoas, os objetos ou o mundo à sua volta não são reais?", ext:'D', extq:"Quando isso acontece, quanto tempo dura?", not:"achar a vida sem sentido ou se sentir distante das pessoas. Aqui tudo parece um sonho, um filme ou um cenário.", key:true},
+  {code:'S09', n:9, unit:'dias', text:"De cada 10 dias, em quantos você tem momentos em que enxerga o mundo à sua volta como se houvesse uma névoa, com as pessoas e as coisas distantes ou sem nitidez?", ext:'D', extq:"Quando isso acontece, quanto tempo dura?", not:"cabeça lenta, cansada ou sem foco (a \"névoa mental\"), nem problema de visão. Aqui a névoa está no que você enxerga."},
+  {code:'S10', n:10, unit:'dias', text:"De cada 10 dias, em quantos você sente que saiu do próprio corpo e se vê de fora, como se olhasse para outra pessoa?", ext:'D', extq:"Quando isso acontece, quanto tempo dura?", not:"refletir sobre você ou se observar de propósito. Aqui a sensação de estar fora do corpo vem sozinha.", key:true},
+  {code:'S11', n:11, unit:'dias', text:"De cada 10 dias, em quantos você sente que o seu corpo não é seu?", ext:'D', extq:"Quando isso acontece, quanto tempo dura?", not:"viver em função dos outros (filhos, parceiro(a), trabalho), nem não gostar do próprio corpo. Aqui o corpo parece estranho, como se fosse de outra pessoa.", key:true},
+  {code:'S12', n:12, unit:'dias', text:"De cada 10 dias, em quantos você se olha no espelho e não se reconhece?", ext:'D', extq:"Quando isso acontece, quanto tempo dura?", not:"estranhar ou não aceitar que envelheceu ou mudou de aparência."},
+  {code:'S13', n:13, unit:'dias', text:"De cada 10 dias, em quantos você age de um jeito que não reconhece como seu, como se outra pessoa tivesse assumido o controle?", ext:'D', extq:"Quando isso acontece, quanto tempo dura?", not:"ser diferente no trabalho, em casa e com os amigos. Todo mundo é assim, e isso é normal.", key:true},
+  {code:'S14', n:14, unit:'dias', text:"De cada 10 dias, em quantos você ouve dentro da cabeça uma voz que não parece ser a sua, comentando o que você faz?", ext:'D', extq:"Quando isso acontece, quanto tempo dura?", not:"a sua própria voz interna, mesmo que ela tenha várias versões. Pensar \"em voz alta\" na cabeça é normal.", key:true},
+  {code:'S15', n:15, unit:'dias', text:"De cada 10 dias, em quantos você ouve dentro da cabeça uma voz que não parece ser a sua, mandando você fazer alguma coisa?", ext:'D', extq:"Quando isso acontece, quanto tempo dura?", not:"ter vontades opostas (quero a pizza, mas quero emagrecer), nem a sua própria voz interna dizendo \"vai\" ou \"não vai\". Isso é normal.", key:true},
+  {code:'S16', n:16, unit:'dias', text:"De cada 10 dias, em quantos você fica em dúvida se uma coisa aconteceu de verdade ou se foi um sonho?", not:"acordar confuso(a) e logo perceber que era um sonho."},
+  {code:'S17', n:17, unit:'dias', text:"De cada 10 dias, em quantos você fica em dúvida se fez uma coisa ou se só pensou em fazer?", not:"conferir de novo por preocupação, mesmo lembrando que já fez. Se você não lembra se fez, conta."},
+  {code:'S18', n:18, unit:'dias', text:"De cada 10 dias, em quantos você se vê num lugar sem saber como chegou até ali?", not:"ter ido no automático e lembrar do caminho assim que pensa um pouco.", key:true},
+  {code:'S19', n:19, unit:'dias', text:"De cada 10 dias, em quantos você percebe que está usando uma roupa que não lembra de ter vestido?", not:"ter se vestido com pressa e lembrar assim que pensa um pouco.", key:true},
+  {code:'S20', n:20, unit:'dias', text:"De cada 10 dias, em quantos você encontra entre as suas coisas um objeto que não lembra de ter comprado nem ganhado?", not:"uma compra antiga ou sem importância que você só tinha esquecido.", key:true},
+  {code:'S21', n:21, unit:'dias', text:"De cada 10 dias, em quantos você encontra um texto, desenho ou mensagem que só você pode ter feito, mas não lembra de ter feito?", not:"uma anotação antiga, de meses ou anos atrás.", key:true},
+  {code:'S22', n:22, unit:'dias', text:"De cada 10 dias, em quantos você descobre que fez alguma coisa da qual não se lembra?", not:"ter esquecido na hora, mas lembrar assim que vê ou que alguém comenta.", key:true},
+  {code:'S23', n:23, unit:'dias', text:"De cada 10 dias, em quantos você encontra um familiar ou amigo(a) próximo(a) e não sabe quem é, como se nunca tivesse visto essa pessoa?", not:"a pessoa ter mudado muito, nem esquecer só o nome dela.", key:true},
+  {code:'S24', n:24, unit:'dias', text:"De cada 10 dias, em quantos você é chamado(a) por outro nome, ou reconhecido(a), por alguém que você não conhece?", not:"alguém confundir você com outra pessoa, nem usar um apelido ou nome antigo que você sabe que já foi seu."},
+  {code:'S25', n:25, unit:'dias', text:"De cada 10 dias, em quantos você faz com muita facilidade uma coisa que normalmente é difícil para você, sem entender como?", not:"ter talento, prática ou facilidade natural. Aqui é algo que costuma ser difícil para você e, naquele dia, sai fácil."},
+  {code:'S26', n:26, unit:'dias', text:"De cada 10 dias, em quantos você nega com toda a certeza ter dito ou feito uma coisa, e depois uma prova (mensagem, foto, vídeo) mostra que você disse ou fez?", not:"alguém insistir que você mentiu ou inventou, sem mostrar prova.", key:true},
+  {code:'S27', n:27, unit:'vezes', text:"De cada 10 vezes que você machuca o corpo (corte, batida, queimadura), em quantas você não sente a dor física?", not:"dor emocional, nem sentir a dor e aguentar."},
+  {code:'S28', n:28, unit:'acontecimentos', text:"De cada 10 acontecimentos importantes da sua vida (formatura, casamento, viagem), de quantos você não consegue se lembrar?", not:"o que aconteceu antes dos seus 4 anos, porque quase ninguém lembra, nem esquecer só alguns detalhes.", life:true}
+];
+const SUB = ['Não','Sim, em algumas','Sim, em todas'];
+const CTX = ['Com muito sono ou cansaço','Doente ou com dor','Sob estresse ou depois de uma briga','Em conversa ou situação chata','Ao lembrar de algo difícil','Sem motivo claro'];
+
+/* ================== RESUMO PARA O THIAGO ==================
+   Vai só no relatório. Não aparece na tela nem no PDF de quem responde. */
+const lvl = q => A[q.code] === undefined ? 0 : Number(A[q.code]);
+const ext = q => q.ext && lvl(q) > 0 ? EXT[q.ext].indexOf(A[q.code + '_ext']) : -1;
+const big = q => ext(q) >= (q.ext === 'P' ? 4 : 2);              // metade ou mais; horas ou mais
+const inTen = q => A[q.code] === undefined ? 'sem resposta' : (A[q.code] === '1' ? '1 ou menos' : A[q.code]) + ` de cada 10 ${q.unit}`;
+const tot = q => q.ext === 'P' && ext(q) >= 0 ? lvl(q) * (ext(q) + 1) : null;   // A x B, em % do tempo total
+const say = q => `${q.n}. ${q.text}\n→ ${inTen(q)}${ext(q) >= 0 ? '; ' + A[q.code + '_ext'].toLowerCase() : ''}${tot(q) !== null ? ` (cerca de ${tot(q)}% do total)` : ''}`;
+const list = qs => qs.length ? qs.map(say).join('\n') : 'Nenhuma';
+function summary(){
+  const S = 'Resumo', on = QS.filter(q => lvl(q) > 0), flat = {}, rows = [];
+  const add = (code, question, answer) => rows.push({section:S, code, question, answer});
+  add('CHAVE', 'Olhar primeiro: importam mesmo que raras', list(on.filter(q => q.key)));
+  add('FREQUENTE', 'Frequentes: 5 ou mais de cada 10', list(on.filter(q => lvl(q) >= 5)));
+  add('EXTENSO', 'Extensas: metade da situação ou mais, ou horas ou mais', list(on.filter(big)));
+  flat.PRESENTES = String(on.length);
+  flat.INDICE = String(Math.round(QS.reduce((t, q) => t + lvl(q), 0) / QS.length * 10));
+  add('INDICE', 'Índice de frequência (0 a 100)', `${flat.INDICE}. Experiências presentes: ${on.length} de ${QS.length}.`);
+  add('NOTA', 'Como ler', 'Questionário próprio, não validado: é um termômetro, não fecha diagnóstico. Não existe ponto de corte, e o corte de 30 da DES não vale aqui. O índice é a média da pergunta "de cada 10" e serve para comparar a pessoa com ela mesma ao longo do tempo. "Do total" é a frequência multiplicada pela proporção.');
+  return { flat, rows };
+}
+
+/* ================== ESTADO ================== */
+const A = {};          // respostas: S01..S28 e S01_ext..
+let NAME = '';
+let step = 0;          // 0 = abertura; 1..N = seções; N+1 = fim
+let lastPayload = null;
+let sent = false, sendOk = null;
+const N = QS.length + 1;   // 28 situações + tela final
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function header(){
+  const pct = Math.round(Math.min(step, N) / N * 100);
+  return step>0 && step<=N ? `<div class="muted">${step<N ? `Pergunta ${step} de ${QS.length}` : 'Última parte'}</div><div class="progress"><div style="width:${pct}%"></div></div>` : '';
+}
+
+function renderIntro(){
+  app.innerHTML = `
+   <h1>Questionário de Experiências Dissociativas 🌫️</h1>
+   <p>Este questionário contém 28 perguntas sobre experiências que você pode ter no seu dia a dia. Pense em como foi o seu <strong>último mês</strong>.</p>
+   <p class="hl">Responda pensando só em momentos em que você não estava sob efeito de álcool ou drogas.</p>
+   <p>As perguntas são do tipo "de cada 10, em quantos isso acontece?". Marque <strong>0</strong> se nunca acontece e <strong>10</strong> se acontece em todos. Se aconteceu uma vez que seja, marque pelo menos <strong>1</strong>. Algumas perguntam também quanto tempo dura ou quanto se perde.</p>
+   <div class="note">Suas respostas vão <u>somente para o Thiago</u> e ficam guardadas com sigilo. No final, você pode baixar uma cópia em PDF.<br><strong>Não feche nem recarregue a página antes de enviar.</strong></div>
+   <p class="muted">Muitas dessas experiências são comuns, e nenhuma resposta isolada significa um diagnóstico. Responda no seu ritmo. Se algo mexer com você, a gente conversa na sessão.</p>
+   <div class="q"><label class="qt" for="nome" style="display:block">Seu nome</label><input type="text" id="nome" autocomplete="name" value="${esc(NAME)}"></div>
+   <div id="err" class="err hidden" role="alert">Escreva seu nome para começar.</div>
+   <div class="nav"><span></span><button class="btn" id="go">Começar</button></div>
+   <div class="foot">${esc(REF)}</div>`;
+  document.getElementById('go').onclick = () => {
+    NAME = document.getElementById('nome').value.trim();
+    if (!NAME){ document.getElementById('err').classList.remove('hidden'); return; }
+    step = 1; render();
+  };
+}
+
+function radios(code, opts){
+  return `<div class="opts">` + opts.map(o => `<label class="opt"><input type="radio" name="${code}" value="${esc(o)}" ${A[code]===o?'checked':''}><span>${esc(o)}</span></label>`).join('') + `</div>`;
+}
+const boxes = (cls, code, opts) => `<div class="${cls}">` + opts.map(o => `<label><input type="radio" name="${code}" value="${esc(o)}" ${A[code]===o?'checked':''}><span>${esc(o)}</span></label>`).join('') + `</div>`;
+const TEN = Array.from({length:11}, (_, i) => String(i));
+const navHTML = () => `<div id="err" class="err hidden" role="alert">Falta responder a pergunta destacada.</div>
+    <div class="nav"><button class="ghost" id="back">Voltar</button><button class="btn ${step===N?'orange':''}" id="next">${step===N?'Enviar respostas':'Próxima'}</button></div>`;
+
+function renderQuestion(){
+  const q = QS[step-1];
+  app.innerHTML = header() + `
+    <p class="remind">${q.life ? 'Aqui vale a sua vida toda, não só o último mês.' : 'Pense no último mês, sem efeito de álcool ou drogas. Se aconteceu uma vez que seja, marque pelo menos 1.'}</p>
+    <fieldset data-f="${q.code}"><legend class="sit">${esc(q.text)}</legend>${q.not ? `<p class="not"><strong>Não conta:</strong> ${esc(q.not)}</p>` : ''}${boxes('num', q.code, TEN)}</fieldset>
+    ${q.ext ? `<fieldset class="ext ${lvl(q)>0?'':'hidden'}" data-f="${q.code}_ext"><legend class="ask">${esc(q.extq)}</legend>${q.ext==='P' ? boxes('pct', q.code+'_ext', EXT.P) : radios(q.code+'_ext', EXT.D)}</fieldset>` : ''}
+    ${navHTML()}`;
+  bind(() => {
+    const need = [q.code]; if (q.ext && lvl(q) > 0) need.push(q.code + '_ext');
+    return need.filter(c => A[c] === undefined);
+  }, code => {
+    if (code !== q.code || !q.ext) return;
+    const box = app.querySelector(`[data-f="${q.code}_ext"]`);
+    box.classList.toggle('hidden', lvl(q) <= 0);
+    if (lvl(q) <= 0){ delete A[q.code + '_ext']; box.querySelectorAll('input').forEach(x => x.checked = false); }
+  });
+}
+
+function renderFinal(){
+  const any = QS.some(q => lvl(q) > 0);
+  if (!any) ['SUBST','CONTEXTO','EXEMPLO'].forEach(c => delete A[c]);
+  app.innerHTML = header() + (any ? `
+    <fieldset data-f="SUBST"><legend class="ask">Alguma das situações que você marcou aconteceu sob efeito de álcool ou drogas?</legend>${radios('SUBST', SUB)}</fieldset>
+    <fieldset class="ext" data-f="CONTEXTO"><legend class="ask">Em que momentos elas costumam acontecer? <span class="sub muted">Marque quantos quiser.</span></legend>
+      <div class="opts">${CTX.map(o => `<label class="opt"><input type="checkbox" data-ctx value="${esc(o)}" ${(A.CONTEXTO||[]).includes(o)?'checked':''}><span>${esc(o)}</span></label>`).join('')}</div></fieldset>
+    <div class="ext"><label class="ask" for="ex" style="display:block">Qual delas mais incomoda ou atrapalha você? <span class="muted">(opcional)</span></label><textarea id="ex">${esc(A.EXEMPLO||'')}</textarea></div>`
+    : `<p class="sit">Você marcou que nada disso acontece com você.</p><p>Se quiser rever alguma resposta, use o botão Voltar. Se está tudo certo, é só enviar.</p>`) + navHTML();
+  bind(() => any && A.SUBST === undefined ? ['SUBST'] : [], () => {});
+  app.querySelectorAll('[data-ctx]').forEach(el => el.addEventListener('change', () => {
+    const v = [...app.querySelectorAll('[data-ctx]:checked')].map(x => x.value);
+    if (v.length) A.CONTEXTO = v; else delete A.CONTEXTO;
+  }));
+  const ex = document.getElementById('ex');
+  if (ex) ex.addEventListener('input', () => { if (ex.value.trim()) A.EXEMPLO = ex.value.trim(); else delete A.EXEMPLO; });
+}
+
+function bind(missing, changed){
+  app.querySelectorAll('input[type=radio]').forEach(el => el.addEventListener('change', () => {
+    A[el.name] = el.value;
+    el.closest('fieldset').classList.remove('missing');
+    document.getElementById('err').classList.add('hidden');
+    changed(el.name);
+  }));
+  document.getElementById('back').onclick = () => { step--; render(); };
+  document.getElementById('next').onclick = () => {
+    const m = missing();
+    if (m.length){
+      m.forEach(c => app.querySelector(`[data-f="${c}"]`).classList.add('missing'));
+      document.getElementById('err').classList.remove('hidden');
+      return;
+    }
+    if (step === N){ submit(); return; }
+    step++; render();
+  };
+}
+
+/* ================== ENVIO ================== */
+function buildItems(){
+  const rows = QS.map(q => ({section:'Respostas', code:q.code, question:`${q.n}. ${q.text}`, answer:inTen(q) + (ext(q) >= 0 ? `. ${q.extq} ${A[q.code + '_ext']}` : '')}));
+  const F = 'Para completar';
+  if (A.SUBST) rows.push({section:F, code:'SUBST', question:'Alguma das situações marcadas aconteceu sob efeito de álcool ou drogas?', answer:A.SUBST});
+  if (A.CONTEXTO) rows.push({section:F, code:'CONTEXTO', question:'Em que momentos costumam acontecer?', answer:A.CONTEXTO.join('; ')});
+  if (A.EXEMPLO) rows.push({section:F, code:'EXEMPLO', question:'Qual mais incomoda ou atrapalha?', answer:A.EXEMPLO});
+  return rows;
+}
+
+async function submit(){
+  const btn = document.getElementById('next');
+  btn.disabled = true; btn.textContent = 'Enviando...';
+  const sm = summary(), ans = {...sm.flat, ...A};
+  if (A.CONTEXTO) ans.CONTEXTO = A.CONTEXTO.join('; ');
+  if (A.SUBST && A.SUBST !== SUB[0]) sm.rows.unshift({section:'Resumo', code:'ALERTA', question:'⚠️ Contou situações sob efeito de álcool ou drogas', answer:`${A.SUBST}. Rever essas respostas na sessão.`});
+  if (lvl(QS[14]) > 0) sm.rows.unshift({section:'Resumo', code:'VOZ', question:'⚠️ Voz que manda fazer coisas', answer:`${inTen(QS[14])}. Perguntar o que a voz manda, se a pessoa obedece e se há risco para ela ou para outros.`});
+  const payload = { token:TOKEN, questionnaire:QID, title:QTITLE, name:NAME, sentAt:new Date().toISOString(),
+    answers:ans, items:[...sm.rows, ...buildItems()],
+    allCodes:[...Object.keys(sm.flat), ...QS.flatMap(q => q.ext ? [q.code, q.code + '_ext'] : [q.code]), 'SUBST','CONTEXTO','EXEMPLO'] };
+  lastPayload = payload;
+  if (!SCRIPT_URL){ sendOk = false; }
+  else {
+    try {
+      await fetch(SCRIPT_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload) });
+      sendOk = true;
+    } catch(e){ sendOk = false; }
+  }
+  sent = true; step = N + 1; render();
+}
+
+function renderEnd(){
+  app.innerHTML = header() + `
+   <div class="center">
+    <h1>${sendOk ? 'Respostas enviadas ✅' : 'Não consegui enviar ⚠️'}</h1>
+    <p>${sendOk
+      ? `Obrigado, ${esc(NAME.split(' ')[0])}. <strong>Suas respostas foram enviadas ao Thiago</strong>, e vocês conversam sobre elas na sessão. Se quiser guardar uma cópia, baixe o PDF abaixo.`
+      : `<strong>Suas respostas não foram enviadas</strong>, provavelmente por uma falha de conexão. Baixe o PDF abaixo e mande para o Thiago pelo WhatsApp ou por e-mail.`}</p>
+    <div class="stack">
+      <button class="btn" id="pdf">Baixar PDF</button>
+      <button class="ghost" id="print">Imprimir ou salvar como PDF</button>
+      ${sendOk ? '' : '<button class="ghost" id="retry">Tentar enviar de novo</button>'}
+    </div>
+    <p class="muted" style="margin-top:22px">Se o botão "Baixar PDF" não funcionar no seu celular, use "Imprimir ou salvar como PDF" e escolha "Salvar como PDF".</p>
+   </div>`;
+  document.getElementById('pdf').onclick = makePDF;
+  document.getElementById('print').onclick = printCopy;
+  const r = document.getElementById('retry'); if (r) r.onclick = () => { step = N; render(); setTimeout(submit, 50); };
+}
+
+/* ================== PDF ================== */
+function fileName(){
+  const d = new Date().toLocaleDateString('sv-SE');
+  return `Experiências dissociativas - ${NAME.replace(/[^\p{L}\p{N} ._-]/gu,'').trim()} - ${d}.pdf`;
+}
+function makePDF(){
+  if (!window.jspdf){ printCopy(); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:'mm', format:'a4'});
+  const X = 18, W = 174; let y = 20;
+  const put = (txt, size, style, rgb, gap) => {
+    doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(...rgb);
+    doc.splitTextToSize(txt, W).forEach(l => { if (y > 282){ doc.addPage(); y = 20; } doc.text(l, X, y); y += size * 0.42; });
+    y += gap || 0;
+  };
+  put(QTITLE, 14, 'bold', [26,110,110], 2);
+  put(`Nome: ${NAME}`, 11, 'normal', [64,64,64]);
+  put(`Data: ${new Date().toLocaleString('pt-BR')}`, 11, 'normal', [64,64,64], 4);
+  let sec = '';
+  buildItems().forEach(it => {
+    if (it.section !== sec){ sec = it.section; y += 2; put(sec, 12.5, 'bold', [34,146,147], 1); }
+    put(it.question, 10.5, 'bold', [0,0,0]);
+    put(it.answer, 10.5, 'normal', [64,64,64], 2.5);
+  });
+  y += 4; put(REF, 8.5, 'italic', [102,102,102]);
+  doc.save(fileName());
+}
+function printCopy(){
+  let sec = '', h = `<h2>${esc(QTITLE)}</h2><p>Nome: ${esc(NAME)}<br>Data: ${new Date().toLocaleString('pt-BR')}</p>`;
+  buildItems().forEach(it => {
+    if (it.section !== sec){ sec = it.section; h += `<h3>${esc(sec)}</h3>`; }
+    h += `<p><strong>${esc(it.question)}</strong><br>${esc(it.answer)}</p>`;
+  });
+  h += `<p style="font-size:10px;color:#666">${esc(REF)}</p>`;
+  document.getElementById('printArea').innerHTML = h;
+  window.print();
+}
+
+function render(){
+  if (step === 0) renderIntro();
+  else if (step < N) renderQuestion();
+  else if (step === N) renderFinal();
+  else renderEnd();
+  window.scrollTo(0,0);
+}
+window.addEventListener('beforeunload', e => { if (step > 0 && !sent){ e.preventDefault(); e.returnValue = ''; } });
+render();
+</script>
+</body>
+</html>
